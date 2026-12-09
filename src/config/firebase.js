@@ -3,7 +3,7 @@ import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyAUEbJ93lrWx9cgbkmeWuRY40_zGpVAa4I",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyAUEbJ93lrWx9cgbkmeWUrY40_zGpVAa4I",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "montemor-planejados.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "montemor-planejados",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "montemor-planejados.firebasestorage.app",
