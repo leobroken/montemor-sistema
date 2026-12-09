@@ -1,20 +1,9 @@
-import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "./config/firebase";
+import AuthProvider, { useAuth } from "./context/AuthContext.jsx";
 import Login from "./pages/Login.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 
-export default function App() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
-    return () => unsub();
-  }, []);
+function ConteudoApp() {
+  const { user, loading } = useAuth();
 
   if (loading) {
     return <div style={{ padding: 24 }}>Carregando...</div>;
@@ -25,4 +14,12 @@ export default function App() {
   }
 
   return <Dashboard user={user} />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <ConteudoApp />
+    </AuthProvider>
+  );
 }
