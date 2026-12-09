@@ -155,7 +155,12 @@ const styles = {
     padding: "28px 24px",
     boxSizing: "border-box",
   },
-  pageHeader: {
+  pageHeaderRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "12px",
     marginBottom: "20px",
   },
   pageTitle: {
@@ -169,6 +174,40 @@ const styles = {
     fontSize: "14px",
     color: "#64748b",
   },
+  addClientBtn: {
+    padding: "11px 18px",
+    borderRadius: "10px",
+    border: "none",
+    background: "#0f172a",
+    color: "#ffffff",
+    fontSize: "14px",
+    fontWeight: 700,
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.15)",
+  },
+  emptyCard: {
+    background: "#ffffff",
+    borderRadius: "16px",
+    padding: "36px 24px",
+    border: "1px dashed #cbd5e1",
+    textAlign: "center",
+    maxWidth: "680px",
+  },
+  emptyTitle: {
+    margin: "0 0 8px",
+    fontSize: "17px",
+    fontWeight: 700,
+    color: "#0f172a",
+  },
+  emptyDesc: {
+    margin: "0 0 20px",
+    fontSize: "14px",
+    color: "#64748b",
+    lineHeight: 1.5,
+  },
   card: {
     background: "#ffffff",
     borderRadius: "16px",
@@ -177,14 +216,22 @@ const styles = {
     boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
     marginBottom: "20px",
   },
+  cardHeaderRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "10px",
+    marginBottom: "14px",
+  },
   cardTitle: {
-    margin: "0 0 4px",
+    margin: 0,
     fontSize: "17px",
     fontWeight: 700,
     color: "#0f172a",
   },
   cardDesc: {
-    margin: "0 0 18px",
+    margin: "4px 0 16px",
     fontSize: "13px",
     color: "#64748b",
   },
@@ -263,31 +310,42 @@ const styles = {
     cursor: "pointer",
   },
   msgOk: {
-    marginTop: "14px",
+    marginBottom: "16px",
     padding: "11px 14px",
     borderRadius: "10px",
     background: "#ecfdf5",
     border: "1px solid #a7f3d0",
     color: "#065f46",
     fontSize: "13px",
-    fontWeight: 500,
+    fontWeight: 600,
   },
   msgErr: {
-    marginTop: "14px",
+    marginBottom: "16px",
     padding: "11px 14px",
     borderRadius: "10px",
     background: "#fef2f2",
     border: "1px solid #fecaca",
     color: "#991b1b",
     fontSize: "13px",
-    fontWeight: 500,
+    fontWeight: 600,
+  },
+  searchInput: {
+    width: "100%",
+    maxWidth: "340px",
+    boxSizing: "border-box",
+    padding: "9px 12px",
+    fontSize: "13px",
+    borderRadius: "9px",
+    border: "1px solid #cbd5e1",
+    background: "#f8fafc",
+    color: "#0f172a",
   },
   clientList: {
     display: "grid",
     gap: "12px",
   },
   clientItem: {
-    padding: "14px 16px",
+    padding: "15px 16px",
     borderRadius: "12px",
     border: "1px solid #e2e8f0",
     background: "#f8fafc",
@@ -305,7 +363,7 @@ const styles = {
   clientMeta: {
     fontSize: "13px",
     color: "#475569",
-    lineHeight: 1.45,
+    lineHeight: 1.5,
   },
   badgeTipo: {
     alignSelf: "flex-start",
@@ -315,26 +373,6 @@ const styles = {
     borderRadius: "999px",
     background: "#fef3c7",
     color: "#92400e",
-  },
-  emptyCard: {
-    background: "#ffffff",
-    borderRadius: "16px",
-    padding: "32px 24px",
-    border: "1px dashed #cbd5e1",
-    textAlign: "center",
-    maxWidth: "680px",
-  },
-  emptyTitle: {
-    margin: "0 0 8px",
-    fontSize: "17px",
-    fontWeight: 700,
-    color: "#0f172a",
-  },
-  emptyDesc: {
-    margin: 0,
-    fontSize: "14px",
-    color: "#64748b",
-    lineHeight: 1.5,
   },
 };
 
@@ -362,11 +400,13 @@ export default function Dashboard({ user }) {
   const [fotoCustom, setFotoCustom] = useState(null);
   const fileInputRef = useRef(null);
 
+  const [mostrarFormCliente, setMostrarFormCliente] = useState(false);
   const [form, setForm] = useState(FORM_VAZIO);
   const [salvando, setSalvando] = useState(false);
   const [statusMsg, setStatusMsg] = useState(null);
   const [clientes, setClientes] = useState([]);
   const [carregandoClientes, setCarregandoClientes] = useState(false);
+  const [busca, setBusca] = useState("");
 
   const emailAtual = (user?.email || "").toLowerCase().trim();
   const autorizado = EMAILS_EMPRESA_AUTORIZADOS.includes(emailAtual);
@@ -425,7 +465,7 @@ export default function Dashboard({ user }) {
       try {
         localStorage.setItem(`montemor_foto_${emailAtual}`, resultado);
       } catch {
-        // Mantém apenas na sessão atual se exceder o limite do navegador
+        // Mantém na sessão atual se exceder o limite do navegador
       }
     };
     reader.readAsDataURL(file);
@@ -465,9 +505,10 @@ export default function Dashboard({ user }) {
       });
 
       setForm(FORM_VAZIO);
+      setMostrarFormCliente(false);
       setStatusMsg({
         ok: true,
-        texto: "Cliente cadastrado com sucesso.",
+        texto: "Cliente cadastrado com sucesso!",
       });
       await carregarClientes();
     } catch (err) {
@@ -479,6 +520,17 @@ export default function Dashboard({ user }) {
       setSalvando(false);
     }
   }
+
+  const clientesFiltrados = clientes.filter((c) => {
+    const termo = busca.toLowerCase().trim();
+    if (!termo) return true;
+    return (
+      (c.nomeCompleto || "").toLowerCase().includes(termo) ||
+      (c.telefone || "").toLowerCase().includes(termo) ||
+      (c.cpfCnpj || "").toLowerCase().includes(termo) ||
+      (c.cidade || "").toLowerCase().includes(termo)
+    );
+  });
 
   const avatarUrl = fotoCustom || user.photoURL;
   const inicial = (user.displayName || emailAtual || "M")[0].toUpperCase();
@@ -555,16 +607,18 @@ export default function Dashboard({ user }) {
       <main style={styles.main}>
         {abaAtiva === "projetos" && (
           <>
-            <div style={styles.pageHeader}>
-              <h1 style={styles.pageTitle}>Projetos</h1>
-              <p style={styles.pageSubtitle}>
-                Gerenciamento dos projetos planejados da Montemor
-              </p>
+            <div style={styles.pageHeaderRow}>
+              <div>
+                <h1 style={styles.pageTitle}>Projetos</h1>
+                <p style={styles.pageSubtitle}>
+                  Gerenciamento dos projetos planejados da Montemor
+                </p>
+              </div>
             </div>
 
             <div style={styles.emptyCard}>
               <h2 style={styles.emptyTitle}>Base de Projetos pronta</h2>
-              <p style={styles.emptyDesc}>
+              <p style={{ ...styles.emptyDesc, marginBottom: 0 }}>
                 Aqui vamos montar os campos e etapas exatas que vocês definirem
                 para cada projeto.
               </p>
@@ -574,328 +628,222 @@ export default function Dashboard({ user }) {
 
         {abaAtiva === "clientes" && (
           <>
-            <div style={styles.pageHeader}>
-              <h1 style={styles.pageTitle}>Clientes</h1>
-              <p style={styles.pageSubtitle}>
-                Cadastro completo e consulta de clientes da empresa
-              </p>
+            <div style={styles.pageHeaderRow}>
+              <div>
+                <h1 style={styles.pageTitle}>Clientes</h1>
+                <p style={styles.pageSubtitle}>
+                  Cadastro e histórico de clientes da empresa
+                </p>
+              </div>
+
+              {!mostrarFormCliente && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusMsg(null);
+                    setMostrarFormCliente(true);
+                  }}
+                  style={styles.addClientBtn}
+                >
+                  + Criar novo cliente
+                </button>
+              )}
             </div>
 
-            {/* CAIXA PARA ADICIONAR NOVOS CLIENTES */}
-            <section style={styles.card}>
-              <h2 style={styles.cardTitle}>Adicionar Novo Cliente</h2>
-              <p style={styles.cardDesc}>
-                Preencha os dados cadastrais e de endereço do cliente.
-              </p>
+            {statusMsg && (
+              <div style={statusMsg.ok ? styles.msgOk : styles.msgErr}>
+                {statusMsg.texto}
+              </div>
+            )}
 
-              <form onSubmit={handleSalvarCliente}>
-                <div style={styles.sectionSub}>Identificação e Contato</div>
-                <div style={styles.formGrid}>
-                  <div>
-                    <label style={styles.label}>Tipo de cadastro</label>
-                    <select
-                      value={form.tipoPessoa}
-                      onChange={(e) => atualizarCampo("tipoPessoa", e.target.value)}
-                      style={styles.input}
-                    >
-                      <option value="Pessoa Física">Pessoa Física</option>
-                      <option value="Pessoa Jurídica">Pessoa Jurídica</option>
-                    </select>
-                  </div>
+            {/* FORMULÁRIO DE CADASTRO (ABRE AO CLICAR EM "+ CRIAR NOVO CLIENTE") */}
+            {mostrarFormCliente && (
+              <section style={styles.card}>
+                <div style={styles.cardHeaderRow}>
+                  <h2 style={styles.cardTitle}>Novo Cliente</h2>
+                  <button
+                    type="button"
+                    onClick={() => setMostrarFormCliente(false)}
+                    style={styles.secondaryBtn}
+                  >
+                    Fechar
+                  </button>
+                </div>
+                <p style={styles.cardDesc}>
+                  Preencha todas as formalidades cadastrais do cliente abaixo.
+                </p>
 
-                  <div>
-                    <label style={styles.label}>
-                      {form.tipoPessoa === "Pessoa Jurídica"
-                        ? "Razão social / Nome fantasia *"
-                        : "Nome completo *"}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder={
-                        form.tipoPessoa === "Pessoa Jurídica"
-                          ? "Ex.: Construtora Horizonte Ltda"
-                          : "Ex.: João da Silva"
-                      }
-                      value={form.nomeCompleto}
-                      onChange={(e) => atualizarCampo("nomeCompleto", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>
-                      {form.tipoPessoa === "Pessoa Jurídica" ? "CNPJ" : "CPF"}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder={
-                        form.tipoPessoa === "Pessoa Jurídica"
-                          ? "00.000.000/0001-00"
-                          : "000.000.000-00"
-                      }
-                      value={form.cpfCnpj}
-                      onChange={(e) => atualizarCampo("cpfCnpj", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>
-                      {form.tipoPessoa === "Pessoa Jurídica"
-                        ? "Inscrição Estadual"
-                        : "RG"}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder={
-                        form.tipoPessoa === "Pessoa Jurídica"
-                          ? "Isento ou número"
-                          : "00.000.000-0"
-                      }
-                      value={form.rgIe}
-                      onChange={(e) => atualizarCampo("rgIe", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  {form.tipoPessoa === "Pessoa Física" && (
+                <form onSubmit={handleSalvarCliente}>
+                  <div style={styles.sectionSub}>Dados Pessoais / Empresariais</div>
+                  <div style={styles.formGrid}>
                     <div>
-                      <label style={styles.label}>Data de nascimento</label>
+                      <label style={styles.label}>Tipo de cadastro</label>
+                      <select
+                        value={form.tipoPessoa}
+                        onChange={(e) => atualizarCampo("tipoPessoa", e.target.value)}
+                        style={styles.input}
+                      >
+                        <option value="Pessoa Física">Pessoa Física</option>
+                        <option value="Pessoa Jurídica">Pessoa Jurídica</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>
+                        {form.tipoPessoa === "Pessoa Jurídica"
+                          ? "Razão social / Nome fantasia *"
+                          : "Nome completo *"}
+                      </label>
                       <input
-                        type="date"
-                        value={form.dataNascimento}
+                        type="text"
+                        required
+                        placeholder={
+                          form.tipoPessoa === "Pessoa Jurídica"
+                            ? "Ex.: Construtora Horizonte Ltda"
+                            : "Ex.: João da Silva"
+                        }
+                        value={form.nomeCompleto}
+                        onChange={(e) => atualizarCampo("nomeCompleto", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>
+                        {form.tipoPessoa === "Pessoa Jurídica" ? "CNPJ" : "CPF"}
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={
+                          form.tipoPessoa === "Pessoa Jurídica"
+                            ? "00.000.000/0001-00"
+                            : "000.000.000-00"
+                        }
+                        value={form.cpfCnpj}
+                        onChange={(e) => atualizarCampo("cpfCnpj", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>
+                        {form.tipoPessoa === "Pessoa Jurídica"
+                          ? "Inscrição Estadual"
+                          : "RG"}
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={
+                          form.tipoPessoa === "Pessoa Jurídica"
+                            ? "Isento ou número"
+                            : "00.000.000-0"
+                        }
+                        value={form.rgIe}
+                        onChange={(e) => atualizarCampo("rgIe", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    {form.tipoPessoa === "Pessoa Física" && (
+                      <div>
+                        <label style={styles.label}>Data de nascimento</label>
+                        <input
+                          type="date"
+                          value={form.dataNascimento}
+                          onChange={(e) =>
+                            atualizarCampo("dataNascimento", e.target.value)
+                          }
+                          style={styles.input}
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label style={styles.label}>Telefone / WhatsApp principal</label>
+                      <input
+                        type="tel"
+                        placeholder="(12) 99999-9999"
+                        value={form.telefone}
+                        onChange={(e) => atualizarCampo("telefone", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>Telefone secundário / Recado</label>
+                      <input
+                        type="tel"
+                        placeholder="(12) 3333-3333"
+                        value={form.telefoneSecundario}
                         onChange={(e) =>
-                          atualizarCampo("dataNascimento", e.target.value)
+                          atualizarCampo("telefoneSecundario", e.target.value)
                         }
                         style={styles.input}
                       />
                     </div>
-                  )}
 
-                  <div>
-                    <label style={styles.label}>Telefone / WhatsApp principal</label>
-                    <input
-                      type="tel"
-                      placeholder="(12) 99999-9999"
-                      value={form.telefone}
-                      onChange={(e) => atualizarCampo("telefone", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>Telefone secundário / Recado</label>
-                    <input
-                      type="tel"
-                      placeholder="(12) 3333-3333"
-                      value={form.telefoneSecundario}
-                      onChange={(e) =>
-                        atualizarCampo("telefoneSecundario", e.target.value)
-                      }
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>E-mail</label>
-                    <input
-                      type="email"
-                      placeholder="cliente@email.com"
-                      value={form.email}
-                      onChange={(e) => atualizarCampo("email", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-                </div>
-
-                <div style={styles.sectionSub}>Endereço</div>
-                <div style={styles.formGrid}>
-                  <div>
-                    <label style={styles.label}>CEP</label>
-                    <input
-                      type="text"
-                      placeholder="00000-000"
-                      value={form.cep}
-                      onChange={(e) => atualizarCampo("cep", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div style={{ gridColumn: "span 2" }}>
-                    <label style={styles.label}>Rua / Avenida / Logradouro</label>
-                    <input
-                      type="text"
-                      placeholder="Ex.: Rua das Flores"
-                      value={form.logradouro}
-                      onChange={(e) => atualizarCampo("logradouro", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>Número</label>
-                    <input
-                      type="text"
-                      placeholder="Ex.: 120"
-                      value={form.numero}
-                      onChange={(e) => atualizarCampo("numero", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>Complemento</label>
-                    <input
-                      type="text"
-                      placeholder="Ex.: Apto 42, Bloco B"
-                      value={form.complemento}
-                      onChange={(e) => atualizarCampo("complemento", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>Bairro</label>
-                    <input
-                      type="text"
-                      placeholder="Ex.: Centro"
-                      value={form.bairro}
-                      onChange={(e) => atualizarCampo("bairro", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>Cidade</label>
-                    <input
-                      type="text"
-                      placeholder="Ex.: Lorena"
-                      value={form.cidade}
-                      onChange={(e) => atualizarCampo("cidade", e.target.value)}
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={styles.label}>Estado (UF)</label>
-                    <select
-                      value={form.estado}
-                      onChange={(e) => atualizarCampo("estado", e.target.value)}
-                      style={styles.input}
-                    >
-                      {ESTADOS_BR.map((uf) => (
-                        <option key={uf} value={uf}>
-                          {uf}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div style={styles.fullSpan}>
-                    <label style={styles.label}>Observações cadastrais</label>
-                    <textarea
-                      placeholder="Referências de acesso, horário preferencial de contato, informações adicionais..."
-                      value={form.observacoes}
-                      onChange={(e) => atualizarCampo("observacoes", e.target.value)}
-                      style={styles.textarea}
-                    />
-                  </div>
-                </div>
-
-                <div style={styles.actionsRow}>
-                  <button
-                    type="submit"
-                    disabled={salvando}
-                    style={styles.primaryBtn}
-                  >
-                    {salvando ? "Salvando cliente..." : "Salvar cliente"}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={salvando}
-                    onClick={() => {
-                      setForm(FORM_VAZIO);
-                      setStatusMsg(null);
-                    }}
-                    style={styles.secondaryBtn}
-                  >
-                    Limpar campos
-                  </button>
-                </div>
-
-                {statusMsg && (
-                  <div style={statusMsg.ok ? styles.msgOk : styles.msgErr}>
-                    {statusMsg.texto}
-                  </div>
-                )}
-              </form>
-            </section>
-
-            {/* LISTA DE CLIENTES CADASTRADOS */}
-            <section style={styles.card}>
-              <h2 style={styles.cardTitle}>
-                Clientes Cadastrados ({clientes.length})
-              </h2>
-              <p style={styles.cardDesc}>
-                Registros salvos na base da Montemor Planejados.
-              </p>
-
-              {carregandoClientes ? (
-                <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
-                  Carregando clientes...
-                </p>
-              ) : clientes.length === 0 ? (
-                <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
-                  Nenhum cliente cadastrado até o momento.
-                </p>
-              ) : (
-                <div style={styles.clientList}>
-                  {clientes.map((cli) => (
-                    <div key={cli.id} style={styles.clientItem}>
-                      <div>
-                        <h3 style={styles.clientName}>{cli.nomeCompleto}</h3>
-                        <div style={styles.clientMeta}>
-                          {[
-                            cli.telefone && `Tel: ${cli.telefone}`,
-                            cli.email && `E-mail: ${cli.email}`,
-                            cli.cpfCnpj && `Doc: ${cli.cpfCnpj}`,
-                          ]
-                            .filter(Boolean)
-                            .join(" • ")}
-                        </div>
-                        {(cli.logradouro || cli.cidade || cli.estado) && (
-                          <div style={styles.clientMeta}>
-                            {[
-                              cli.logradouro &&
-                                `${cli.logradouro}${cli.numero ? `, ${cli.numero}` : ""}`,
-                              cli.complemento,
-                              cli.bairro,
-                              [cli.cidade, cli.estado].filter(Boolean).join(" - "),
-                              cli.cep && `CEP ${cli.cep}`,
-                            ]
-                              .filter(Boolean)
-                              .join(" • ")}
-                          </div>
-                        )}
-                        {cli.observacoes && (
-                          <div style={{ ...styles.clientMeta, marginTop: "4px", fontStyle: "italic" }}>
-                            {cli.observacoes}
-                          </div>
-                        )}
-                      </div>
-                      <span style={styles.badgeTipo}>
-                        {cli.tipoPessoa || "Pessoa Física"}
-                      </span>
+                    <div>
+                      <label style={styles.label}>E-mail</label>
+                      <input
+                        type="email"
+                        placeholder="cliente@email.com"
+                        value={form.email}
+                        onChange={(e) => atualizarCampo("email", e.target.value)}
+                        style={styles.input}
+                      />
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
-        )}
-      </main>
-    </div>
-  );
-}
+                  </div>
+
+                  <div style={styles.sectionSub}>Endereço Completo</div>
+                  <div style={styles.formGrid}>
+                    <div>
+                      <label style={styles.label}>CEP</label>
+                      <input
+                        type="text"
+                        placeholder="00000-000"
+                        value={form.cep}
+                        onChange={(e) => atualizarCampo("cep", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div style={{ gridColumn: "span 2" }}>
+                      <label style={styles.label}>Rua / Avenida / Logradouro</label>
+                      <input
+                        type="text"
+                        placeholder="Ex.: Rua das Flores"
+                        value={form.logradouro}
+                        onChange={(e) => atualizarCampo("logradouro", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>Número</label>
+                      <input
+                        type="text"
+                        placeholder="Ex.: 120"
+                        value={form.numero}
+                        onChange={(e) => atualizarCampo("numero", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>Complemento</label>
+                      <input
+                        type="text"
+                        placeholder="Ex.: Apto 42, Bloco B"
+                        value={form.complemento}
+                        onChange={(e) => atualizarCampo("complemento", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>Bairro</label>
+                      <input
+                        type="text"
+                        placeholder="Ex.: Centro"
+                        value={form.bairro}
+                        onChange={(e) => atualizarCampo("bairro
