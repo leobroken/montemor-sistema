@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "firebase/auth";
-import { auth } from "../config/firebase";
+import {
+  addDoc,
+  collection,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+} from "firebase/firestore";
+import { auth, db } from "../config/firebase";
 
 const EMAILS_EMPRESA_AUTORIZADOS = [
   "patricksn@gmail.com",
   "leonuneslorena@gmail.com",
+];
+
+const ESTADOS_BR = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
+  "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN",
+  "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ];
 
 const styles = {
@@ -155,6 +169,153 @@ const styles = {
     fontSize: "14px",
     color: "#64748b",
   },
+  card: {
+    background: "#ffffff",
+    borderRadius: "16px",
+    padding: "24px",
+    border: "1px solid #e2e8f0",
+    boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
+    marginBottom: "20px",
+  },
+  cardTitle: {
+    margin: "0 0 4px",
+    fontSize: "17px",
+    fontWeight: 700,
+    color: "#0f172a",
+  },
+  cardDesc: {
+    margin: "0 0 18px",
+    fontSize: "13px",
+    color: "#64748b",
+  },
+  sectionSub: {
+    fontSize: "12px",
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.05em",
+    color: "#475569",
+    margin: "16px 0 10px",
+    paddingBottom: "6px",
+    borderBottom: "1px solid #e2e8f0",
+  },
+  formGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+    gap: "14px",
+  },
+  fullSpan: {
+    gridColumn: "1 / -1",
+  },
+  label: {
+    display: "block",
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "#334155",
+    marginBottom: "5px",
+  },
+  input: {
+    width: "100%",
+    boxSizing: "border-box",
+    padding: "10px 12px",
+    fontSize: "14px",
+    borderRadius: "10px",
+    border: "1px solid #cbd5e1",
+    background: "#f8fafc",
+    color: "#0f172a",
+  },
+  textarea: {
+    width: "100%",
+    minHeight: "76px",
+    boxSizing: "border-box",
+    padding: "10px 12px",
+    fontSize: "14px",
+    borderRadius: "10px",
+    border: "1px solid #cbd5e1",
+    background: "#f8fafc",
+    color: "#0f172a",
+    resize: "vertical",
+    fontFamily: "inherit",
+  },
+  actionsRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "10px",
+    marginTop: "18px",
+  },
+  primaryBtn: {
+    padding: "11px 18px",
+    borderRadius: "10px",
+    border: "none",
+    background: "#0f172a",
+    color: "#ffffff",
+    fontSize: "14px",
+    fontWeight: 600,
+    cursor: "pointer",
+  },
+  secondaryBtn: {
+    padding: "11px 16px",
+    borderRadius: "10px",
+    border: "1px solid #cbd5e1",
+    background: "#ffffff",
+    color: "#334155",
+    fontSize: "14px",
+    fontWeight: 600,
+    cursor: "pointer",
+  },
+  msgOk: {
+    marginTop: "14px",
+    padding: "11px 14px",
+    borderRadius: "10px",
+    background: "#ecfdf5",
+    border: "1px solid #a7f3d0",
+    color: "#065f46",
+    fontSize: "13px",
+    fontWeight: 500,
+  },
+  msgErr: {
+    marginTop: "14px",
+    padding: "11px 14px",
+    borderRadius: "10px",
+    background: "#fef2f2",
+    border: "1px solid #fecaca",
+    color: "#991b1b",
+    fontSize: "13px",
+    fontWeight: 500,
+  },
+  clientList: {
+    display: "grid",
+    gap: "12px",
+  },
+  clientItem: {
+    padding: "14px 16px",
+    borderRadius: "12px",
+    border: "1px solid #e2e8f0",
+    background: "#f8fafc",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: "12px",
+  },
+  clientName: {
+    margin: "0 0 4px",
+    fontSize: "15px",
+    fontWeight: 700,
+    color: "#0f172a",
+  },
+  clientMeta: {
+    fontSize: "13px",
+    color: "#475569",
+    lineHeight: 1.45,
+  },
+  badgeTipo: {
+    alignSelf: "flex-start",
+    fontSize: "11px",
+    fontWeight: 700,
+    padding: "4px 10px",
+    borderRadius: "999px",
+    background: "#fef3c7",
+    color: "#92400e",
+  },
   emptyCard: {
     background: "#ffffff",
     borderRadius: "16px",
@@ -177,10 +338,35 @@ const styles = {
   },
 };
 
+const FORM_VAZIO = {
+  tipoPessoa: "Pessoa Física",
+  nomeCompleto: "",
+  cpfCnpj: "",
+  rgIe: "",
+  dataNascimento: "",
+  telefone: "",
+  telefoneSecundario: "",
+  email: "",
+  cep: "",
+  logradouro: "",
+  numero: "",
+  complemento: "",
+  bairro: "",
+  cidade: "",
+  estado: "SP",
+  observacoes: "",
+};
+
 export default function Dashboard({ user }) {
-  const [abaAtiva, setAbaAtiva] = useState("projetos");
+  const [abaAtiva, setAbaAtiva] = useState("clientes");
   const [fotoCustom, setFotoCustom] = useState(null);
   const fileInputRef = useRef(null);
+
+  const [form, setForm] = useState(FORM_VAZIO);
+  const [salvando, setSalvando] = useState(false);
+  const [statusMsg, setStatusMsg] = useState(null);
+  const [clientes, setClientes] = useState([]);
+  const [carregandoClientes, setCarregandoClientes] = useState(false);
 
   const emailAtual = (user?.email || "").toLowerCase().trim();
   const autorizado = EMAILS_EMPRESA_AUTORIZADOS.includes(emailAtual);
@@ -189,148 +375,4 @@ export default function Dashboard({ user }) {
     if (user && !autorizado) {
       signOut(auth);
     }
-  }, [user, autorizado]);
-
-  useEffect(() => {
-    if (emailAtual) {
-      const salva = localStorage.getItem(`montemor_foto_${emailAtual}`);
-      if (salva) setFotoCustom(salva);
-    }
-  }, [emailAtual]);
-
-  if (!autorizado) {
-    return null;
-  }
-
-  function handleTrocarFoto(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const resultado = String(reader.result || "");
-      setFotoCustom(resultado);
-      try {
-        localStorage.setItem(`montemor_foto_${emailAtual}`, resultado);
-      } catch {
-        // Caso a imagem seja muito grande para o localStorage, mantém apenas na sessão
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  const avatarUrl = fotoCustom || user.photoURL;
-  const inicial = (user.displayName || emailAtual || "M")[0].toUpperCase();
-
-  return (
-    <div style={styles.layout}>
-      {/* BARRA VERTICAL À ESQUERDA */}
-      <aside style={styles.sidebar}>
-        <div>
-          <div style={styles.brandHeader}>Montemor Planejados</div>
-
-          {/* BLOCO DE PERFIL / LOGIN ACIMA */}
-          <div style={styles.profileCard}>
-            <div
-              style={styles.avatarWrapper}
-              onClick={() => fileInputRef.current?.click()}
-              title="Clique para alterar a foto"
-            >
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Foto do perfil" style={styles.avatarImg} />
-              ) : (
-                <div style={styles.avatarPlaceholder}>{inicial}</div>
-              )}
-            </div>
-
-            <span
-              style={styles.photoHint}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              Alterar foto
-            </span>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleTrocarFoto}
-              style={{ display: "none" }}
-            />
-
-            <p style={styles.userName}>{user.displayName || "Equipe Montemor"}</p>
-            <p style={styles.userEmail}>{emailAtual}</p>
-          </div>
-
-          {/* MENU ABAIXO DO PERFIL */}
-          <div style={styles.navLabel}>Menu Principal</div>
-          <nav style={styles.navList}>
-            <button
-              type="button"
-              onClick={() => setAbaAtiva("projetos")}
-              style={styles.navBtn(abaAtiva === "projetos")}
-            >
-              <span>Projetos</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAbaAtiva("clientes")}
-              style={styles.navBtn(abaAtiva === "clientes")}
-            >
-              <span>Clientes</span>
-            </button>
-          </nav>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => signOut(auth)}
-          style={styles.logoutBtn}
-        >
-          Sair da conta
-        </button>
-      </aside>
-
-      {/* ÁREA PRINCIPAL À DIREITA */}
-      <main style={styles.main}>
-        {abaAtiva === "projetos" && (
-          <>
-            <div style={styles.pageHeader}>
-              <h1 style={styles.pageTitle}>Projetos</h1>
-              <p style={styles.pageSubtitle}>
-                Gerenciamento dos projetos planejados da Montemor
-              </p>
-            </div>
-
-            <div style={styles.emptyCard}>
-              <h2 style={styles.emptyTitle}>Base de Projetos pronta</h2>
-              <p style={styles.emptyDesc}>
-                Aqui vamos montar os campos e etapas exatas que vocês definirem
-                para cada projeto.
-              </p>
-            </div>
-          </>
-        )}
-
-        {abaAtiva === "clientes" && (
-          <>
-            <div style={styles.pageHeader}>
-              <h1 style={styles.pageTitle}>Clientes</h1>
-              <p style={styles.pageSubtitle}>
-                Cadastro e histórico de clientes da empresa
-              </p>
-            </div>
-
-            <div style={styles.emptyCard}>
-              <h2 style={styles.emptyTitle}>Base de Clientes pronta</h2>
-              <p style={styles.emptyDesc}>
-                Aqui vamos adicionar os dados de cadastro de clientes conforme o
-                modelo de atendimento de vocês.
-              </p>
-            </div>
-          </>
-        )}
-      </main>
-    </div>
-  );
-}
+  }, [user
