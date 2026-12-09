@@ -537,7 +537,6 @@ export default function Dashboard({ user }) {
 
   return (
     <div style={styles.layout}>
-      {/* BARRA VERTICAL À ESQUERDA */}
       <aside style={styles.sidebar}>
         <div>
           <div style={styles.brandHeader}>Montemor Planejados</div>
@@ -603,7 +602,6 @@ export default function Dashboard({ user }) {
         </button>
       </aside>
 
-      {/* ÁREA PRINCIPAL À DIREITA */}
       <main style={styles.main}>
         {abaAtiva === "projetos" && (
           <>
@@ -656,7 +654,6 @@ export default function Dashboard({ user }) {
               </div>
             )}
 
-            {/* FORMULÁRIO DE CADASTRO (ABRE AO CLICAR EM "+ CRIAR NOVO CLIENTE") */}
             {mostrarFormCliente && (
               <section style={styles.card}>
                 <div style={styles.cardHeaderRow}>
@@ -846,4 +843,165 @@ export default function Dashboard({ user }) {
                         type="text"
                         placeholder="Ex.: Centro"
                         value={form.bairro}
-                        onChange={(e) => atualizarCampo("bairro
+                        onChange={(e) => atualizarCampo("bairro", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>Cidade</label>
+                      <input
+                        type="text"
+                        placeholder="Ex.: Lorena"
+                        value={form.cidade}
+                        onChange={(e) => atualizarCampo("cidade", e.target.value)}
+                        style={styles.input}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={styles.label}>Estado (UF)</label>
+                      <select
+                        value={form.estado}
+                        onChange={(e) => atualizarCampo("estado", e.target.value)}
+                        style={styles.input}
+                      >
+                        {ESTADOS_BR.map((uf) => (
+                          <option key={uf} value={uf}>
+                            {uf}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div style={styles.fullSpan}>
+                      <label style={styles.label}>Observações cadastrais</label>
+                      <textarea
+                        placeholder="Referências, horário preferencial de contato, informações adicionais..."
+                        value={form.observacoes}
+                        onChange={(e) => atualizarCampo("observacoes", e.target.value)}
+                        style={styles.textarea}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={styles.actionsRow}>
+                    <button
+                      type="submit"
+                      disabled={salvando}
+                      style={styles.primaryBtn}
+                    >
+                      {salvando ? "Salvando cliente..." : "Salvar cliente"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={salvando}
+                      onClick={() => setMostrarFormCliente(false)}
+                      style={styles.secondaryBtn}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            {!carregandoClientes && clientes.length === 0 && !mostrarFormCliente && (
+              <div style={styles.emptyCard}>
+                <h2 style={styles.emptyTitle}>Nenhum cliente cadastrado ainda</h2>
+                <p style={styles.emptyDesc}>
+                  Clique no botão abaixo para cadastrar o primeiro cliente da Montemor Planejados.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMostrarFormCliente(true)}
+                  style={styles.addClientBtn}
+                >
+                  + Criar novo cliente
+                </button>
+              </div>
+            )}
+
+            {(carregandoClientes || clientes.length > 0) && (
+              <section style={styles.card}>
+                <div style={styles.cardHeaderRow}>
+                  <h2 style={styles.cardTitle}>
+                    Lista de Clientes ({clientes.length})
+                  </h2>
+
+                  {clientes.length > 0 && (
+                    <input
+                      type="text"
+                      placeholder="Buscar por nome, telefone, CPF ou cidade..."
+                      value={busca}
+                      onChange={(e) => setBusca(e.target.value)}
+                      style={styles.searchInput}
+                    />
+                  )}
+                </div>
+
+                {carregandoClientes ? (
+                  <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
+                    Carregando clientes...
+                  </p>
+                ) : clientesFiltrados.length === 0 ? (
+                  <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
+                    Nenhum cliente encontrado para &ldquo;{busca}&rdquo;.
+                  </p>
+                ) : (
+                  <div style={styles.clientList}>
+                    {clientesFiltrados.map((cli) => (
+                      <div key={cli.id} style={styles.clientItem}>
+                        <div>
+                          <h3 style={styles.clientName}>{cli.nomeCompleto}</h3>
+                          <div style={styles.clientMeta}>
+                            {[
+                              cli.telefone && `Tel: ${cli.telefone}`,
+                              cli.email && `E-mail: ${cli.email}`,
+                              cli.cpfCnpj && `Doc: ${cli.cpfCnpj}`,
+                            ]
+                              .filter(Boolean)
+                              .join(" • ")}
+                          </div>
+                          {(cli.logradouro || cli.cidade || cli.estado) && (
+                            <div style={styles.clientMeta}>
+                              {[
+                                cli.logradouro &&
+                                  `${cli.logradouro}${cli.numero ? `, ${cli.numero}` : ""}`,
+                                cli.complemento,
+                                cli.bairro,
+                                [cli.cidade, cli.estado].filter(Boolean).join(" - "),
+                                cli.cep && `CEP ${cli.cep}`,
+                              ]
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </div>
+                          )}
+                          {cli.observacoes && (
+                            <div
+                              style={{
+                                ...styles.clientMeta,
+                                marginTop: "4px",
+                                fontStyle: "italic",
+                              }}
+                            >
+                              {cli.observacoes}
+                            </div>
+                          )}
+                        </div>
+                        <span style={styles.badgeTipo}>
+                          {cli.tipoPessoa || "Pessoa Física"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
