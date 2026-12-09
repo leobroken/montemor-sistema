@@ -3,6 +3,8 @@ import { signOut } from "firebase/auth";
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
   getDocs,
   orderBy,
   query,
@@ -352,7 +354,14 @@ const styles = {
     display: "flex",
     flexWrap: "wrap",
     justifyContent: "space-between",
+    alignItems: "flex-start",
     gap: "12px",
+  },
+  clientRightCol: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: "8px",
   },
   clientName: {
     margin: "0 0 4px",
@@ -366,13 +375,42 @@ const styles = {
     lineHeight: 1.5,
   },
   badgeTipo: {
-    alignSelf: "flex-start",
     fontSize: "11px",
     fontWeight: 700,
     padding: "4px 10px",
     borderRadius: "999px",
     background: "#fef3c7",
     color: "#92400e",
+  },
+  deleteBtn: {
+    padding: "6px 11px",
+    borderRadius: "8px",
+    border: "1px solid #fecaca",
+    background: "#ffffff",
+    color: "#b91c1c",
+    fontSize: "12px",
+    fontWeight: 600,
+    cursor: "pointer",
+  },
+  confirmDeleteBtn: {
+    padding: "6px 11px",
+    borderRadius: "8px",
+    border: "none",
+    background: "#dc2626",
+    color: "#ffffff",
+    fontSize: "12px",
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  cancelSmallBtn: {
+    padding: "6px 10px",
+    borderRadius: "8px",
+    border: "1px solid #cbd5e1",
+    background: "#ffffff",
+    color: "#475569",
+    fontSize: "12px",
+    fontWeight: 600,
+    cursor: "pointer",
   },
 };
 
@@ -407,6 +445,8 @@ export default function Dashboard({ user }) {
   const [clientes, setClientes] = useState([]);
   const [carregandoClientes, setCarregandoClientes] = useState(false);
   const [busca, setBusca] = useState("");
+  const [confirmandoExclusaoId, setConfirmandoExclusaoId] = useState(null);
+  const [excluindoId, setExcluindoId] = useState(null);
 
   const emailAtual = (user?.email || "").toLowerCase().trim();
   const autorizado = EMAILS_EMPRESA_AUTORIZADOS.includes(emailAtual);
@@ -518,6 +558,27 @@ export default function Dashboard({ user }) {
       });
     } finally {
       setSalvando(false);
+    }
+  }
+
+  async function handleExcluirCliente(clienteId) {
+    setExcluindoId(clienteId);
+    setStatusMsg(null);
+    try {
+      await deleteDoc(doc(db, "clientes", clienteId));
+      setClientes((prev) => prev.filter((c) => c.id !== clienteId));
+      setConfirmandoExclusaoId(null);
+      setStatusMsg({
+        ok: true,
+        texto: "Cliente excluído com sucesso.",
+      });
+    } catch (err) {
+      setStatusMsg({
+        ok: false,
+        texto: "Erro ao excluir cliente: " + err.message,
+      });
+    } finally {
+      setExcluindoId(null);
     }
   }
 
@@ -951,50 +1012,88 @@ export default function Dashboard({ user }) {
                   </p>
                 ) : (
                   <div style={styles.clientList}>
-                    {clientesFiltrados.map((cli) => (
-                      <div key={cli.id} style={styles.clientItem}>
-                        <div>
-                          <h3 style={styles.clientName}>{cli.nomeCompleto}</h3>
-                          <div style={styles.clientMeta}>
-                            {[
-                              cli.telefone && `Tel: ${cli.telefone}`,
-                              cli.email && `E-mail: ${cli.email}`,
-                              cli.cpfCnpj && `Doc: ${cli.cpfCnpj}`,
-                            ]
-                              .filter(Boolean)
-                              .join(" • ")}
-                          </div>
-                          {(cli.logradouro || cli.cidade || cli.estado) && (
+                    {clientesFiltrados.map((cli) => {
+                      const pedindoConfirmacao = confirmandoExclusaoId === cli.id;
+                      const estaExcluindo = excluindoId === cli.id;
+
+                      return (
+                        <div key={cli.id} style={styles.clientItem}>
+                          <div>
+                            <h3 style={styles.clientName}>{cli.nomeCompleto}</h3>
                             <div style={styles.clientMeta}>
                               {[
-                                cli.logradouro &&
-                                  `${cli.logradouro}${cli.numero ? `, ${cli.numero}` : ""}`,
-                                cli.complemento,
-                                cli.bairro,
-                                [cli.cidade, cli.estado].filter(Boolean).join(" - "),
-                                cli.cep && `CEP ${cli.cep}`,
+                                cli.telefone && `Tel: ${cli.telefone}`,
+                                cli.email && `E-mail: ${cli.email}`,
+                                cli.cpfCnpj && `Doc: ${cli.cpfCnpj}`,
                               ]
                                 .filter(Boolean)
                                 .join(" • ")}
                             </div>
-                          )}
-                          {cli.observacoes && (
-                            <div
-                              style={{
-                                ...styles.clientMeta,
-                                marginTop: "4px",
-                                fontStyle: "italic",
-                              }}
-                            >
-                              {cli.observacoes}
-                            </div>
-                          )}
+                            {(cli.logradouro || cli.cidade || cli.estado) && (
+                              <div style={styles.clientMeta}>
+                                {[
+                                  cli.logradouro &&
+                                    `${cli.logradouro}${cli.numero ? `, ${cli.numero}` : ""}`,
+                                  cli.complemento,
+                                  cli.bairro,
+                                  [cli.cidade, cli.estado].filter(Boolean).join(" - "),
+                                  cli.cep && `CEP ${cli.cep}`,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" • ")}
+                              </div>
+                            )}
+                            {cli.observacoes && (
+                              <div
+                                style={{
+                                  ...styles.clientMeta,
+                                  marginTop: "4px",
+                                  fontStyle: "italic",
+                                }}
+                              >
+                                {cli.observacoes}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={styles.clientRightCol}>
+                            <span style={styles.badgeTipo}>
+                              {cli.tipoPessoa || "Pessoa Física"}
+                            </span>
+
+                            {!pedindoConfirmacao ? (
+                              <button
+                                type="button"
+                                disabled={estaExcluindo}
+                                onClick={() => setConfirmandoExclusaoId(cli.id)}
+                                style={styles.deleteBtn}
+                              >
+                                Excluir
+                              </button>
+                            ) : (
+                              <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                                <button
+                                  type="button"
+                                  disabled={estaExcluindo}
+                                  onClick={() => handleExcluirCliente(cli.id)}
+                                  style={styles.confirmDeleteBtn}
+                                >
+                                  {estaExcluindo ? "Excluindo..." : "Confirmar"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={estaExcluindo}
+                                  onClick={() => setConfirmandoExclusaoId(null)}
+                                  style={styles.cancelSmallBtn}
+                                >
+                                  Cancelar
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <span style={styles.badgeTipo}>
-                          {cli.tipoPessoa || "Pessoa Física"}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </section>
