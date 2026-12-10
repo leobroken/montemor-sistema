@@ -84,6 +84,154 @@
 .mm-nav-btn.ativo { background: rgba(255, 255, 255, 0.14); font-weight: 700; }
 .mm-nav-btn:disabled { opacity: 0.45; cursor: default; }
 
+.mm-usuario-sair {
+  flex-shrink: 0;
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e7e5e4;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mm-usuario-sair:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* Botão que abre o painel do usuário (foto + nome + e-mail). */
+.mm-usuario-botao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.mm-usuario-papel {
+  font-size: 11px;
+  color: #d6a95c;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Painel do usuário — expande dentro da sidebar. */
+.mm-painel-usuario {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+.mm-painel-usuario-abas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.mm-painel-usuario-abas button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d6d3d1;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mm-painel-usuario-abas button.ativo { background: #f3e9d2; color: #1c1917; border-color: #f3e9d2; }
+.mm-painel-usuario-conteudo { display: flex; flex-direction: column; gap: 10px; }
+.mm-painel-usuario-conteudo .mm-card-label { color: #d6d3d1; }
+.mm-painel-usuario-conteudo .mm-sub { color: #a8a29e; }
+.mm-linha-perfil {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #e7e5e4;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mm-linha-perfil:last-child { border-bottom: 0; }
+.mm-linha-perfil span { color: #a8a29e; }
+.mm-linha-perfil b { text-align: right; font-weight: 600; color: #ffffff; overflow-wrap: anywhere; }
+.mm-painel-usuario-h3 { font-size: 13px; margin: 14px 0 4px; color: #ffffff; }
+.mm-btn-perigo {
+  background: transparent;
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  color: #fca5a5;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mm-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+.mm-check { font-size: 12px; color: #e7e5e4; display: flex; align-items: center; gap: 5px; }
+.mm-input-escuro {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.mm-input-escuro::placeholder { color: #a8a29e; }
+.mm-input-escuro option { color: #1c1917; }
+
+/* Botão de largura total (login e painel do usuário). */
+.mm-btn-block { width: 100%; margin-top: 10px; }
+
+/* Tela de login único. */
+.mm-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f4efe7;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1c1917;
+  box-sizing: border-box;
+}
+.mm-login-card {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border: 1px solid #e7e0d3;
+  border-radius: 16px;
+  padding: 28px 26px;
+  box-sizing: border-box;
+}
+.mm-login-brand { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; }
+.mm-login-sub { font-size: 12px; color: #78716c; margin: 2px 0 0; }
+.mm-login-title { font-size: 24px; margin: 18px 0 0; }
+.mm-login-link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  color: #8a6d3b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+}
+.mm-login-link-inline {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #8a6d3b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 .mm-sidebar-user {
   margin-top: auto;
   font-size: 12px;
@@ -191,7 +339,9 @@ textarea.mm-input { resize: vertical; }
   .mm-avatar { width: 32px; height: 32px; }
   .mm-usuario-email { display: none; }
   .mm-nav-btn { width: auto; }
-  .mm-sidebar-user { display: none; }
+  .mm-usuario { flex: 1 1 100%; }
+  .mm-usuario-papel { display: none; }
+  .mm-painel-usuario { flex: 1 1 100%; }
   .mm-grid-painel, .mm-grid-clientes { grid-template-columns: 1fr; }
   .mm-main { padding: 14px 12px 32px; }
   .mm-h1 { font-size: 23px; }
