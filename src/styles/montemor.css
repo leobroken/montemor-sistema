@@ -25,6 +25,48 @@
 .mm-brand { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; padding: 0 6px; }
 .mm-brand-sub { font-size: 12px; color: #a8a29e; margin: 2px 0 20px; padding: 0 6px; }
 
+/* Pessoa logada no topo da sidebar (foto do Google ou inicial do nome). */
+.mm-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.mm-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #8a6d3b;
+}
+.mm-avatar-inicial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+}
+.mm-usuario-dados { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mm-usuario-nome {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mm-usuario-email {
+  font-size: 11px;
+  color: #a8a29e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mm-nav-btn {
   display: block;
   width: 100%;
@@ -145,6 +187,9 @@ textarea.mm-input { resize: vertical; }
   .mm-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; gap: 6px; }
   .mm-brand { font-size: 18px; }
   .mm-brand-sub { display: none; }
+  .mm-usuario { padding: 0 4px; margin-bottom: 0; border-bottom: 0; }
+  .mm-avatar { width: 32px; height: 32px; }
+  .mm-usuario-email { display: none; }
   .mm-nav-btn { width: auto; }
   .mm-sidebar-user { display: none; }
   .mm-grid-painel, .mm-grid-clientes { grid-template-columns: 1fr; }
