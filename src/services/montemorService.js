@@ -18,7 +18,13 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
-import { podeMarcarPerdido, proximoCodigoCliente, proximoCodigoProjeto } from "../data/montemor";
+import {
+  EMAILS_EMPRESA,
+  ROLES,
+  podeMarcarPerdido,
+  proximoCodigoCliente,
+  proximoCodigoProjeto,
+} from "../data/montemor";
 
 function comId(snap) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -193,4 +199,105 @@ export async function salvarPerfil(uid, dados) {
 export async function buscarPorEmail(colecao, email) {
   const snap = await getDocs(query(collection(db, colecao), where("email", "==", email)));
   return comId(snap);
+}
+
+// ---- Acesso por papel: autorizações e perfil ----
+// A coleção `autorizacoes` guarda, por e-mail normalizado (doc id = e-mail em
+// minúsculas), quem pode entrar no sistema e com qual papel. É ela que libera
+// o primeiro acesso (com senha ou com Google). Os dois administradores
+// iniciais (Leo e Patrick, ver EMAILS_EMPRESA) valem como fallback no código
+// enquanto a coleção ainda estiver vazia.
+//
+// ATENÇÃO: a verificação do login acontece antes de entrar, então a leitura
+// de `autorizacoes` precisa estar liberada nas regras do Firestore (pelo
+// menos `get` por id de documento). Sem isso, só os admins do fallback
+// conseguem entrar. As regras do Firestore ainda não foram configuradas —
+// a proteção por papel hoje é só visual no cliente, não é segurança real.
+export function normalizarEmail(email) {
+  return String(email || "")
+    .trim()
+    .toLowerCase();
+}
+
+export function papelNome(papel) {
+  return ROLES.find((r) => r.id === papel)?.nome || papel || "—";
+}
+
+// Autorização de um e-mail: doc em `autorizacoes` ou, como fallback, um dos
+// administradores iniciais (Leo e Patrick). Retorna a autorização ou null.
+export async function buscarAutorizacao(email) {
+  const emailNorm = normalizarEmail(email);
+  if (!emailNorm) return null;
+  try {
+    const snap = await getDoc(doc(db, "autorizacoes", emailNorm));
+    if (snap.exists()) return { id: snap.id, ...snap.data() };
+  } catch (err) {
+    // Se as regras do Firestore bloquearem a leitura sem login, cai no
+    // fallback dos admins iniciais abaixo.
+    console.warn("Não foi possível ler autorizacoes:", err?.message || err);
+  }
+  if (EMAILS_EMPRESA.map(normalizarEmail).includes(emailNorm)) {
+    return {
+      id: emailNorm,
+      email: emailNorm,
+      nome: "",
+      papel: "admin",
+      bootstrap: true,
+    };
+  }
+  return null;
+}
+
+export async function listarAutorizacoes() {
+  const snap = await getDocs(query(collection(db, "autorizacoes"), orderBy("email", "asc")));
+  return comId(snap);
+}
+
+export async function salvarAutorizacao(email, dados, criadoPor) {
+  const emailNorm = normalizarEmail(email);
+  await setDoc(
+    doc(db, "autorizacoes", emailNorm),
+    {
+      email: emailNorm,
+      ...dados,
+      criadoPor: criadoPor || "",
+      criadoEm: serverTimestamp(),
+      atualizadoEm: serverTimestamp(),
+    },
+    { merge: true }
+  );
+  return emailNorm;
+}
+
+export async function removerAutorizacao(email) {
+  await deleteDoc(doc(db, "autorizacoes", normalizarEmail(email)));
+}
+
+export async function buscarPerfil(uid) {
+  if (!uid) return null;
+  const snap = await getDoc(doc(db, "users", uid));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() };
+}
+
+// Garante o perfil do usuário logado: se não existir doc em `users`, cria a
+// partir da autorização do e-mail (ou do fallback de admin inicial).
+// Retorna o perfil ou null quando o e-mail não está autorizado.
+export async function garantirPerfilUsuario(firebaseUser) {
+  if (!firebaseUser) return null;
+  const existente = await buscarPerfil(firebaseUser.uid);
+  if (existente) return existente;
+  const emailNorm = normalizarEmail(firebaseUser.email);
+  const autorizacao = await buscarAutorizacao(emailNorm);
+  if (!autorizacao) return null;
+  const perfil = {
+    uid: firebaseUser.uid,
+    nome: autorizacao.nome || firebaseUser.displayName || emailNorm,
+    email: emailNorm,
+    papel: autorizacao.papel || "colaborador",
+    clienteId: autorizacao.clienteId || "",
+    departamentos: autorizacao.departamentos || [],
+  };
+  await salvarPerfil(firebaseUser.uid, perfil);
+  return { id: firebaseUser.uid, ...perfil };
 }
