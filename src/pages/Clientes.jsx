@@ -15,7 +15,7 @@ import {
   podeMarcarPerdido,
 } from "../data/montemor";
 
-export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa }) {
+export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa, projetoSelecionadoId }) {
   const lista = projetos || [];
   const [selecionadoId, setSelecionadoId] = useState(null);
   const [observacao, setObservacao] = useState("");
@@ -23,10 +23,15 @@ export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa }) {
   const [avancando, setAvancando] = useState(false);
 
   useEffect(() => {
+    // Depois de criar um projeto, o App pede para abrir o detalhe dele.
+    if (projetoSelecionadoId && lista.some((p) => p.id === projetoSelecionadoId)) {
+      setSelecionadoId(projetoSelecionadoId);
+      return;
+    }
     if (lista.length > 0 && !lista.some((p) => p.id === selecionadoId)) {
       setSelecionadoId(lista[0].id);
     }
-  }, [lista, selecionadoId]);
+  }, [lista, selecionadoId, projetoSelecionadoId]);
 
   const projeto = lista.find((p) => p.id === selecionadoId) || null;
   const etapaAtual = projeto ? etapaPorOrdem(projeto.etapa) : null;
