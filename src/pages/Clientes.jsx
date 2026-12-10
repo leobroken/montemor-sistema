@@ -15,12 +15,27 @@ import {
   podeMarcarPerdido,
 } from "../data/montemor";
 
-export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa, projetoSelecionadoId }) {
+export default function Clientes({
+  projetos,
+  usandoExemplo,
+  onAvancarEtapa,
+  projetoSelecionadoId,
+  // modo: "admin" (tudo) | "equipe" (registra atualização da sua parte) |
+  // "cliente" (só acompanha os próprios projetos, sem RT e sem controles).
+  modo = "admin",
+  onRegistrarAtualizacao,
+}) {
+  const permitirAvancar = modo === "admin";
+  const permitirAtualizacao = modo === "equipe";
+  const ocultarRT = modo === "cliente";
   const lista = projetos || [];
   const [selecionadoId, setSelecionadoId] = useState(null);
   const [observacao, setObservacao] = useState("");
   const [msg, setMsg] = useState(null);
   const [avancando, setAvancando] = useState(false);
+  const [textoAtualizacao, setTextoAtualizacao] = useState("");
+  const [atualizacaoVisivelCliente, setAtualizacaoVisivelCliente] = useState(true);
+  const [registrandoAtualizacao, setRegistrandoAtualizacao] = useState(false);
 
   useEffect(() => {
     // Depois de criar um projeto, o App pede para abrir o detalhe dele.
@@ -57,6 +72,28 @@ export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa, proj
       setAvancando(false);
     }
   }
+
+  // A equipe registra como está a sua parte do trabalho (não muda a etapa —
+  // isso é decisão do gestor). Pode marcar se o cliente pode ver.
+  async function registrarAtualizacao() {
+    if (!projeto || !textoAtualizacao.trim()) return;
+    setRegistrandoAtualizacao(true);
+    setMsg(null);
+    try {
+      await onRegistrarAtualizacao(projeto, textoAtualizacao.trim(), atualizacaoVisivelCliente);
+      setMsg({ ok: true, texto: "Atualização registrada." });
+      setTextoAtualizacao("");
+    } catch (err) {
+      setMsg({ ok: false, texto: "Não foi possível registrar: " + err.message });
+    } finally {
+      setRegistrandoAtualizacao(false);
+    }
+  }
+
+  // Atualizações do projeto: o cliente só vê as marcadas como visíveis.
+  const atualizacoesVisiveis = (projeto?.atualizacoes || []).filter(
+    (a) => modo !== "cliente" || a.visivelCliente
+  );
 
   return (
     <div className="mm-grid-clientes">
@@ -117,10 +154,12 @@ export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa, proj
                   <span className="mm-card-label">Arquiteto / especificador</span>
                   <b>{projeto.arquiteto || "—"}</b>
                 </div>
-                <div className="mm-detail-card">
-                  <span className="mm-card-label">Reserva técnica (RT)</span>
-                  <b>{projeto.rt || "—"}</b>
-                </div>
+                {!ocultarRT && (
+                  <div className="mm-detail-card">
+                    <span className="mm-card-label">Reserva técnica (RT)</span>
+                    <b>{projeto.rt || "—"}</b>
+                  </div>
+                )}
                 <div className="mm-detail-card">
                   <span className="mm-card-label">Responsável</span>
                   <b>{projeto.responsavel || "—"}</b>
@@ -151,26 +190,78 @@ export default function Clientes({ projetos, usandoExemplo, onAvancarEtapa, proj
                 </div>
               )}
 
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-                <input
-                  className="mm-input"
-                  style={{ flex: "1 1 220px" }}
-                  placeholder="Observação da mudança de etapa (opcional)"
-                  value={observacao}
-                  onChange={(e) => setObservacao(e.target.value)}
-                />
-                {proxima && (
-                  <button className="mm-btn mm-btn-primary" disabled={avancando} onClick={() => mudarEtapa(proxima.ordem)}>
-                    Avançar para {proxima.nome}
-                  </button>
-                )}
-                {podeMarcarPerdido(projeto.etapa) && (
-                  <button className="mm-btn mm-btn-danger" disabled={avancando} onClick={() => mudarEtapa(99)}>
-                    Marcar como perdido
-                  </button>
-                )}
-              </div>
+              {permitirAvancar && (
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
+                  <input
+                    className="mm-input"
+                    style={{ flex: "1 1 220px" }}
+                    placeholder="Observação da mudança de etapa (opcional)"
+                    value={observacao}
+                    onChange={(e) => setObservacao(e.target.value)}
+                  />
+                  {proxima && (
+                    <button className="mm-btn mm-btn-primary" disabled={avancando} onClick={() => mudarEtapa(proxima.ordem)}>
+                      Avançar para {proxima.nome}
+                    </button>
+                  )}
+                  {podeMarcarPerdido(projeto.etapa) && (
+                    <button className="mm-btn mm-btn-danger" disabled={avancando} onClick={() => mudarEtapa(99)}>
+                      Marcar como perdido
+                    </button>
+                  )}
+                </div>
+              )}
+              {permitirAtualizacao && (
+                <div style={{ marginTop: 14 }}>
+                  <label className="mm-card-label" htmlFor="atualizacao-texto">
+                    Como está a sua parte do trabalho?
+                  </label>
+                  <textarea
+                    id="atualizacao-texto"
+                    className="mm-input"
+                    rows={2}
+                    style={{ marginTop: 6 }}
+                    placeholder="Ex.: Cozinha em produção, previsão de entrega na sexta."
+                    value={textoAtualizacao}
+                    onChange={(e) => setTextoAtualizacao(e.target.value)}
+                  />
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
+                    <label style={{ fontSize: 13, display: "flex", gap: 6, alignItems: "center" }}>
+                      <input
+                        type="checkbox"
+                        checked={atualizacaoVisivelCliente}
+                        onChange={(e) => setAtualizacaoVisivelCliente(e.target.checked)}
+                      />
+                      O cliente pode ver esta atualização
+                    </label>
+                    <button
+                      className="mm-btn mm-btn-primary"
+                      disabled={registrandoAtualizacao || !textoAtualizacao.trim()}
+                      onClick={registrarAtualizacao}
+                    >
+                      {registrandoAtualizacao ? "Registrando…" : "Registrar atualização"}
+                    </button>
+                  </div>
+                </div>
+              )}
               {msg && <div className={`mm-msg${msg.ok ? "" : " erro"}`}>{msg.texto}</div>}
+              {atualizacoesVisiveis.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <h3 className="mm-h2" style={{ fontSize: 15 }}>Atualizações</h3>
+                  {atualizacoesVisiveis.map((a, i) => (
+                    <div className="mm-linha" key={i}>
+                      <span>
+                        {a.texto}
+                        <br />
+                        <span className="mm-sub">
+                          {a.autor || "Equipe"}
+                          {a.dataHora ? ` · ${new Date(a.dataHora).toLocaleDateString("pt-BR")}` : ""}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
               {usandoExemplo && (
                 <p className="mm-sub" style={{ marginTop: 10 }}>
                   Dados fictícios: a mudança de etapa aqui vale só nesta tela.
