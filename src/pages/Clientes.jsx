@@ -1,6 +1,6 @@
 // Tela Clientes — lista de clientes/projetos à esquerda e detalhe à direita
 // (mockup "Clientes"): valor do orçamento, etapa atual, arquiteto/RT,
-// responsável, andamento nas 11 etapas e tabela de ambientes com status,
+// responsável, andamento nas 12 etapas e tabela de ambientes com status,
 // caixa, portas/frentes, puxador e ferragens.
 // O gestor pode avançar a etapa ou marcar o projeto como perdido daqui;
 // em dados fictícios a mudança vale só na tela, em dados reais ela é
@@ -50,7 +50,7 @@ export default function Clientes({
 
   const projeto = lista.find((p) => p.id === selecionadoId) || null;
   const etapaAtual = projeto ? etapaPorOrdem(projeto.etapa) : null;
-  const proxima = projeto && projeto.etapa < 11 ? etapaPorOrdem(projeto.etapa + 1) : null;
+  const proxima = projeto && projeto.etapa < 12 ? etapaPorOrdem(projeto.etapa + 1) : null;
 
   async function mudarEtapa(destino) {
     if (!projeto) return;
@@ -169,7 +169,7 @@ export default function Clientes({
             </div>
 
             <div className="mm-card" style={{ marginTop: 14 }}>
-              <h2 className="mm-h2">Andamento — 11 etapas</h2>
+              <h2 className="mm-h2">Andamento — 12 etapas</h2>
               {projeto.etapa === 99 ? (
                 <p>
                   <span className="mm-tag mm-tag-vermelha">Perdido</span>{" "}
