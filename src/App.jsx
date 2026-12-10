@@ -2,7 +2,6 @@ import { Component, useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./config/firebase.js";
 import Login from "./pages/Login.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
 import PainelSocios from "./pages/PainelSocios.jsx";
 import Clientes from "./pages/Clientes.jsx";
 import NovoProjeto from "./pages/NovoProjeto.jsx";
@@ -69,7 +68,6 @@ const ITENS_MENU = [
   { id: "painel", nome: "Painel" },
   { id: "clientes", nome: "Clientes" },
   { id: "novo-projeto", nome: "Novo projeto" },
-  { id: "dashboard", nome: "Cadastro de clientes" },
 ];
 
 const ITENS_EM_BREVE = ["Funil comercial", "Produção e montagem", "Assistência técnica"];
@@ -184,11 +182,34 @@ function ConteudoApp() {
     setSecaoEmBreve("");
   }
 
+  const nomeUsuario = user.displayName || user.email || "";
+  const inicialUsuario = nomeUsuario.trim().charAt(0).toUpperCase() || "?";
+
   return (
     <div className="mm-layout">
       <aside className="mm-sidebar">
         <div className="mm-brand">MONTEMOR</div>
         <div className="mm-brand-sub">Mobiliário Sob Medida · Gestão</div>
+        <div className="mm-usuario">
+          {user.photoURL ? (
+            <img
+              src={user.photoURL}
+              alt=""
+              className="mm-avatar"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <span className="mm-avatar mm-avatar-inicial" aria-hidden="true">
+              {inicialUsuario}
+            </span>
+          )}
+          <div className="mm-usuario-dados">
+            <span className="mm-usuario-nome">{nomeUsuario}</span>
+            {user.displayName && user.email && (
+              <span className="mm-usuario-email">{user.email}</span>
+            )}
+          </div>
+        </div>
         {ITENS_MENU.map((item) => (
           <button
             key={item.id}
@@ -210,8 +231,6 @@ function ConteudoApp() {
           </button>
         ))}
         <div className="mm-sidebar-user">
-          {user.displayName || user.email}
-          <br />
           <button
             type="button"
             className="mm-nav-btn"
@@ -224,7 +243,7 @@ function ConteudoApp() {
       </aside>
 
       <main className="mm-main">
-        {usandoExemplo && tela !== "dashboard" && (
+        {usandoExemplo && (
           <div className="mm-banner">
             Preview com dados fictícios — estrutura baseada no documento “Estrutura da
             Empresa e seus Processos”. Os dados reais aparecem aqui assim que o primeiro
@@ -233,9 +252,7 @@ function ConteudoApp() {
         )}
         {carregandoProjetos && <p className="mm-sub">Carregando projetos…</p>}
 
-        {tela === "dashboard" ? (
-          <Dashboard user={user} />
-        ) : secaoEmBreve ? (
+        {secaoEmBreve ? (
           <div className="mm-card">
             <h1 className="mm-h1">{secaoEmBreve}</h1>
             <p className="mm-sub">
