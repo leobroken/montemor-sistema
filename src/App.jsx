@@ -5,6 +5,7 @@ import Login from "./pages/Login.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import PainelSocios from "./pages/PainelSocios.jsx";
 import Clientes from "./pages/Clientes.jsx";
+import NovoProjeto from "./pages/NovoProjeto.jsx";
 import { listarProjetos, moverEtapa } from "./services/montemorService.js";
 import { PROJETOS_EXEMPLO } from "./data/dadosExemplo";
 import "./styles/montemor.css";
@@ -67,6 +68,7 @@ function normalizarProjeto(p) {
 const ITENS_MENU = [
   { id: "painel", nome: "Painel" },
   { id: "clientes", nome: "Clientes" },
+  { id: "novo-projeto", nome: "Novo projeto" },
   { id: "dashboard", nome: "Cadastro de clientes" },
 ];
 
@@ -80,6 +82,7 @@ function ConteudoApp() {
   const [secaoEmBreve, setSecaoEmBreve] = useState("");
   const [projetos, setProjetos] = useState([]);
   const [projetosBrutos, setProjetosBrutos] = useState({});
+  const [projetoSelecionadoId, setProjetoSelecionadoId] = useState(null);
   const [usandoExemplo, setUsandoExemplo] = useState(true);
   const [carregandoProjetos, setCarregandoProjetos] = useState(false);
 
@@ -133,6 +136,14 @@ function ConteudoApp() {
   useEffect(() => {
     if (user) carregarProjetos();
   }, [user]);
+
+  // Depois de criar um projeto, recarrega a lista e abre o detalhe dele
+  // na tela Clientes.
+  async function irParaProjetoCriado(id) {
+    setProjetoSelecionadoId(id);
+    await carregarProjetos();
+    irPara("clientes");
+  }
 
   // Avança a etapa: em dados fictícios vale só na tela; em dados reais
   // grava no Firestore (com histórico) e recarrega a lista.
@@ -231,6 +242,12 @@ function ConteudoApp() {
               Esta seção ainda está em construção. Por enquanto, use o Painel e Clientes.
             </p>
           </div>
+        ) : tela === "novo-projeto" ? (
+          <NovoProjeto
+            user={user}
+            projetosBrutos={Object.values(projetosBrutos)}
+            onProjetoCriado={irParaProjetoCriado}
+          />
         ) : tela === "painel" ? (
           <PainelSocios projetos={projetos} />
         ) : (
@@ -238,6 +255,7 @@ function ConteudoApp() {
             projetos={projetos}
             usandoExemplo={usandoExemplo}
             onAvancarEtapa={avancarEtapa}
+            projetoSelecionadoId={projetoSelecionadoId}
           />
         )}
       </main>
