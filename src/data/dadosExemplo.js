@@ -4,7 +4,7 @@
 // usar os dados reais assim que o primeiro projeto for cadastrado.
 // Valores, nomes e etapas copiados dos mockups; nada aqui é dado real de cliente.
 
-// Cada projeto: etapa é a ordem na lista de 11 etapas (99 = Perdido).
+// Cada projeto: etapa é a ordem na lista de 12 etapas (99 = Perdido).
 export const PROJETOS_EXEMPLO = [
   {
     id: "exemplo-almeida",
@@ -175,7 +175,7 @@ export const PROJETOS_EXEMPLO = [
     residencia: "Residência Costa",
     clienteNome: "Família Costa",
     origem: "Indicação",
-    etapa: 11,
+    etapa: 12,
     arquiteto: "—",
     rt: "—",
     responsavel: "Assistência Técnica",
