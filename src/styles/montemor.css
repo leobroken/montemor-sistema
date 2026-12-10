@@ -1,0 +1,149 @@
+/* Visual da Montemor — baseado nos mockups aprovados (Painel dos sócios e Clientes):
+   sidebar escura, fundo creme, cards brancos, marrom como destaque e verde
+   para etapas concluídas. Tudo responsivo: no celular a sidebar vira barra no topo. */
+
+.mm-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4efe7;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1c1917;
+}
+
+.mm-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #1b1915;
+  color: #ffffff;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+}
+
+.mm-brand { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; padding: 0 6px; }
+.mm-brand-sub { font-size: 12px; color: #a8a29e; margin: 2px 0 20px; padding: 0 6px; }
+
+.mm-nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: #e7e5e4;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.mm-nav-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.mm-nav-btn.ativo { background: rgba(255, 255, 255, 0.14); font-weight: 700; }
+.mm-nav-btn:disabled { opacity: 0.45; cursor: default; }
+
+.mm-sidebar-user {
+  margin-top: auto;
+  font-size: 12px;
+  color: #a8a29e;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 6px 0;
+  line-height: 1.5;
+}
+
+.mm-main { flex: 1; min-width: 0; padding: 20px 22px 40px; box-sizing: border-box; }
+
+.mm-banner {
+  background: #fdf3d7;
+  border: 1px solid #f0dfae;
+  color: #57534e;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.mm-kicker { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #78716c; font-weight: 700; }
+.mm-h1 { font-size: 28px; margin: 4px 0 0; letter-spacing: -0.01em; }
+.mm-h2 { font-size: 18px; margin: 0 0 12px; }
+.mm-sub { color: #78716c; font-size: 13px; }
+.mm-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+
+.mm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; }
+.mm-card { background: #ffffff; border: 1px solid #e7e0d3; border-radius: 14px; padding: 16px 18px; box-sizing: border-box; }
+.mm-card-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #78716c; font-weight: 700; }
+.mm-card-num { font-size: 34px; font-weight: 800; line-height: 1.1; margin: 6px 0 2px; }
+.mm-card-sub { font-size: 13px; color: #78716c; }
+
+.mm-grid-painel { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: start; }
+.mm-grid-clientes { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
+
+.mm-bar-row { display: grid; grid-template-columns: 190px 1fr 24px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+.mm-bar-track { height: 14px; background: #efeae0; border-radius: 999px; overflow: hidden; }
+.mm-bar-fill { height: 100%; border-radius: 999px; }
+
+.mm-montagem { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0ebe0; align-items: flex-start; }
+.mm-montagem:last-child { border-bottom: 0; }
+.mm-data { background: #f4efe7; border-radius: 10px; text-align: center; padding: 8px 10px; min-width: 52px; box-sizing: border-box; }
+.mm-data b { display: block; font-size: 18px; }
+.mm-data span { font-size: 11px; color: #78716c; font-weight: 700; }
+
+.mm-linha { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0ebe0; font-size: 13px; }
+.mm-linha:last-child { border-bottom: 0; }
+
+.mm-cliente-item { width: 100%; text-align: left; background: transparent; border: 0; padding: 12px; border-radius: 10px; cursor: pointer; box-sizing: border-box; }
+.mm-cliente-item:hover { background: #faf6ee; }
+.mm-cliente-item.ativo { background: #f3e9d2; }
+.mm-cliente-item b { display: block; font-size: 14px; color: #1c1917; }
+.mm-cliente-item span { font-size: 12px; color: #78716c; }
+
+.mm-detail-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
+.mm-detail-card { background: #faf6ee; border-radius: 12px; padding: 14px; }
+.mm-detail-card .mm-card-label { display: block; margin-bottom: 6px; }
+.mm-detail-card b { font-size: 15px; line-height: 1.3; }
+
+.mm-stepper { display: flex; overflow-x: auto; padding: 10px 4px 6px; scrollbar-width: thin; }
+.mm-step { min-width: 92px; flex: 1; text-align: center; position: relative; }
+.mm-step-circle {
+  width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; color: #ffffff; background: #d6d3d1;
+}
+.mm-step.feito .mm-step-circle { background: #4c7a5b; }
+.mm-step.atual .mm-step-circle { background: #8a6d3b; }
+.mm-step-label { font-size: 11px; line-height: 1.3; color: #78716c; padding: 0 4px; }
+.mm-step.atual .mm-step-label { font-weight: 700; color: #1c1917; }
+.mm-step.feito .mm-step-label { color: #44403c; }
+
+.mm-table-wrap { overflow-x: auto; }
+table.mm-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+.mm-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #78716c; padding: 8px; border-bottom: 1px solid #e7e0d3; }
+.mm-table td { padding: 10px 8px; border-bottom: 1px solid #f0ebe0; vertical-align: top; }
+
+.mm-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid #d6cfc0; background: #ffffff; cursor: pointer; font-weight: 600; font-size: 13px; color: #1c1917; }
+.mm-btn:disabled { opacity: 0.5; cursor: default; }
+.mm-btn-primary { background: #1b1915; color: #ffffff; border-color: #1b1915; }
+.mm-btn-danger { background: #ffffff; color: #b91c1c; border-color: #fecaca; }
+.mm-input, .mm-select {
+  width: 100%; padding: 10px 12px; border: 1px solid #d6cfc0; border-radius: 10px;
+  font-size: 13px; font-family: inherit; background: #ffffff; box-sizing: border-box;
+}
+.mm-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f3e9d2; color: #57534e; }
+.mm-tag-verde { background: #dcfce7; color: #166534; }
+.mm-tag-vermelha { background: #fee2e2; color: #991b1b; }
+.mm-msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #dcfce7; color: #166534; font-size: 13px; }
+.mm-msg.erro { background: #fee2e2; color: #991b1b; }
+
+@media (max-width: 900px) {
+  .mm-layout { flex-direction: column; }
+  .mm-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; gap: 6px; }
+  .mm-brand { font-size: 18px; }
+  .mm-brand-sub { display: none; }
+  .mm-nav-btn { width: auto; }
+  .mm-sidebar-user { display: none; }
+  .mm-grid-painel, .mm-grid-clientes { grid-template-columns: 1fr; }
+  .mm-main { padding: 14px 12px 32px; }
+  .mm-h1 { font-size: 23px; }
+  .mm-bar-row { grid-template-columns: 150px 1fr 24px; }
+}
