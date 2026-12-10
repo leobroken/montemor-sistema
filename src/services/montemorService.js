@@ -21,6 +21,7 @@ import { db } from "../config/firebase";
 import {
   EMAILS_EMPRESA,
   ROLES,
+  normalizarEtapa,
   podeMarcarPerdido,
   proximoCodigoCliente,
   proximoCodigoProjeto,
@@ -147,8 +148,9 @@ export async function buscarProjeto(id) {
 // Move o projeto de etapa registrando origem, destino, quem moveu, data/hora
 // e observação, e guarda quantos dias ele ficou na etapa anterior.
 export async function moverEtapa(projeto, novaOrdem, por, porEmail, observacao) {
-  const origem = Number(projeto.etapaAtual);
-  const destino = Number(novaOrdem);
+  const origem = normalizarEtapa(projeto.etapaAtual) || 1;
+  const destino = normalizarEtapa(novaOrdem);
+  if (destino === null) throw new Error("Etapa inválida.");
   if (destino === origem) throw new Error("O projeto já está nessa etapa.");
   if (destino === 99 && !podeMarcarPerdido(origem)) {
     throw new Error("Um projeto só pode ser marcado como Perdido a partir de uma etapa comercial (1 a 6).");
