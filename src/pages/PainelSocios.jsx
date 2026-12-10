@@ -1,6 +1,6 @@
 // Painel dos sócios — visão geral da operação (mockup "Painel dos sócios").
 // Cards: leads ativos, em projeto/orçamento, em execução e chamados abertos;
-// "Clientes por etapa" (barras por etapa do fluxo de 11 etapas + Perdidos);
+// "Clientes por etapa" (barras por etapa do fluxo de 12 etapas + Perdidos);
 // "Próximas montagens" e "Orçamentos aguardando retorno".
 // Os números são calculados dos projetos recebidos (reais do Firestore ou
 // fictícios, quando ainda não há projetos cadastrados).
@@ -23,7 +23,7 @@ export default function PainelSocios({ projetos }) {
 
   const leadsAtivos = lista.filter((p) => p.etapa === 1 || p.etapa === 2).length;
   const emProjeto = lista.filter((p) => p.etapa >= 4 && p.etapa <= 7).length;
-  const emExecucao = lista.filter((p) => p.etapa >= 7 && p.etapa <= 10).length;
+  const emExecucao = lista.filter((p) => p.etapa >= 7 && p.etapa <= 11).length;
   const aguardando = orcamentosAguardandoRetorno(lista);
   const valorEmAberto = aguardando.reduce((s, o) => s + (o.valor || 0), 0);
 
