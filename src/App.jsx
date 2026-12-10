@@ -11,9 +11,10 @@ import {
   garantirPerfilUsuario,
   listarProjetos,
   moverEtapa,
+  papelNome,
 } from "./services/montemorService.js";
 import { PROJETOS_EXEMPLO } from "./data/dadosExemplo";
-import { departamentoDaEtapa, papelNome } from "./data/montemor";
+import { departamentoDaEtapa } from "./data/montemor";
 import "./styles/montemor.css";
 
 class ErrorBoundary extends Component {
