@@ -99,6 +99,11 @@ export async function criarProjeto(dados, criadoPor, criadoPorEmail) {
     clienteCodigo: dados.clienteCodigo,
     clienteNome: dados.clienteNome,
     nome: dados.nome,
+    // Campos do formulário de Novo projeto, lidos pelo detalhe em Clientes.
+    arquiteto: dados.arquiteto || "",
+    rt: dados.rt || "",
+    valorOrcamento: dados.valorOrcamento ?? null,
+    origem: dados.origem || "",
     enderecoEntrega: dados.enderecoEntrega || {},
     responsaveis: dados.responsaveis || [],
     ambientes: dados.ambientes || [],
