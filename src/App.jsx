@@ -14,7 +14,7 @@ import {
   papelNome,
 } from "./services/montemorService.js";
 import { PROJETOS_EXEMPLO } from "./data/dadosExemplo";
-import { departamentoDaEtapa } from "./data/montemor";
+import { departamentoDaEtapa, normalizarEtapa } from "./data/montemor";
 import "./styles/montemor.css";
 
 class ErrorBoundary extends Component {
@@ -53,7 +53,7 @@ function normalizarProjeto(p) {
     residencia: p.nome || p.clienteNome || "Projeto sem nome",
     clienteNome: p.clienteNome || "",
     origem: p.origem || "—",
-    etapa: Number(p.etapaAtual) || 1,
+    etapa: normalizarEtapa(p.etapaAtual) || 1,
     arquiteto: p.arquiteto || "—",
     rt: p.rt || "—",
     responsavel:
