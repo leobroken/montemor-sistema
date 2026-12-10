@@ -1,10 +1,14 @@
 // Dados de referência da Montemor Planejados.
 //
-// Fluxo visível de 11 etapas, conforme os mockups aprovados (telas "Painel dos
+// Fluxo visível de 12 etapas, conforme os mockups aprovados (telas "Painel dos
 // sócios" e "Clientes" — arquivos 1000763587_2_8a4m.jpg e 1000763588_1_0ng6.jpg).
 // O documento do Patrick ("Estrutura Organizacional e Fluxo de Cadastros", 21
-// páginas) detalha o mesmo fluxo em 14 etapas; a versão de 11 etapas é a que
-// aparece nas telas e foi adotada como fluxo visível. Se o Patrick quiser o
+// páginas) detalha o mesmo fluxo em 14 etapas; a versão de 12 etapas é a que
+// aparece nas telas e foi adotada como fluxo visível. A etapa única "Entrega e
+// montagem" foi dividida em "Entrega" (10) e "Montagem" (11) em 10/12/2026, a
+// pedido do Patrick: com uma etapa só não dava para saber se o cliente apenas
+// recebeu o móvel ou se a montagem já começou — muitas vezes a entrega acontece
+// e a montagem só depois, por necessidade do cliente. Se o Patrick quiser o
 // detalhamento de 14, basta trocar a lista ETAPAS abaixo — as telas leem daqui.
 
 export const EMAILS_EMPRESA = [
@@ -22,7 +26,7 @@ export const DEPARTAMENTOS = [
   "Assistência Técnica",
 ];
 
-// Andamento — 11 etapas (ordem 99 = Perdido).
+// Andamento — 12 etapas (ordem 99 = Perdido).
 export const ETAPAS = [
   { ordem: 1, nome: "Captação de lead", departamento: "Comercial / Marketing", tempoMaximoDias: 3 },
   { ordem: 2, nome: "Qualificação", departamento: "Comercial", tempoMaximoDias: 5 },
@@ -33,12 +37,13 @@ export const ETAPAS = [
   { ordem: 7, nome: "Projeto Executivo", departamento: "Projetos / Técnico", tempoMaximoDias: 15 },
   { ordem: 8, nome: "Compras", departamento: "Comercial / Financeiro", tempoMaximoDias: 5 },
   { ordem: 9, nome: "Produção", departamento: "Produção", tempoMaximoDias: 20 },
-  { ordem: 10, nome: "Entrega e montagem", departamento: "Entrega e Montagem", tempoMaximoDias: 5 },
-  { ordem: 11, nome: "Assistência técnica", departamento: "Assistência Técnica", tempoMaximoDias: null },
+  { ordem: 10, nome: "Entrega", departamento: "Entrega e Montagem", tempoMaximoDias: 3 },
+  { ordem: 11, nome: "Montagem", departamento: "Entrega e Montagem", tempoMaximoDias: 5 },
+  { ordem: 12, nome: "Assistência técnica", departamento: "Assistência Técnica", tempoMaximoDias: null },
   { ordem: 99, nome: "Perdido", departamento: "Comercial", tempoMaximoDias: null },
 ];
 
-// Só as 11 etapas do fluxo (sem o Perdido), na ordem em que o cliente acompanha.
+// Só as 12 etapas do fluxo (sem o Perdido), na ordem em que o cliente acompanha.
 export const ETAPAS_FLUXO = ETAPAS.filter((e) => e.ordem !== 99);
 
 export const SIGLAS_AMBIENTES = [
@@ -71,8 +76,26 @@ export const SITUACOES_CLIENTE = ["Lead", "Em negociação", "Ativo", "Perdido",
 export const FUNCOES_MONTAGEM = ["Montador", "Ajudante", "Assistência"];
 export const PAPEIS_PROJETO = ["Vendedor", "Projetista", "Técnico", "Montagem", "Financeiro", "Responsável"];
 
+// Compatibilidade: projetos antigos podem guardar a etapa como nome em vez de
+// número. A etapa única "Entrega e montagem" (antes da divisão em Entrega e
+// Montagem) passa a ser "Entrega" (ordem 10); os demais nomes resolvem para a
+// ordem correspondente. Valores numéricos passam direto.
+export function normalizarEtapa(valor) {
+  if (typeof valor === "string") {
+    const nome = valor.trim().toLowerCase();
+    if (nome === "entrega e montagem") return 10;
+    const porNome = ETAPAS.find((e) => e.nome.toLowerCase() === nome);
+    if (porNome) return porNome.ordem;
+    const n = Number(valor);
+    return Number.isNaN(n) ? null : n;
+  }
+  const n = Number(valor);
+  return Number.isNaN(n) ? null : n;
+}
+
 export function etapaPorOrdem(ordem) {
-  return ETAPAS.find((e) => e.ordem === Number(ordem)) || null;
+  const n = normalizarEtapa(ordem);
+  return n === null ? null : ETAPAS.find((e) => e.ordem === n) || null;
 }
 
 export function departamentoDaEtapa(ordem) {
