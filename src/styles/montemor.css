@@ -129,6 +129,11 @@ table.mm-table { width: 100%; border-collapse: collapse; font-size: 13px; min-wi
   width: 100%; padding: 10px 12px; border: 1px solid #d6cfc0; border-radius: 10px;
   font-size: 13px; font-family: inherit; background: #ffffff; box-sizing: border-box;
 }
+
+/* Formulários (Novo projeto): grade responsiva de campos. */
+.mm-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mm-form-grid .mm-card-label { display: block; margin-bottom: 6px; }
+textarea.mm-input { resize: vertical; }
 .mm-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f3e9d2; color: #57534e; }
 .mm-tag-verde { background: #dcfce7; color: #166534; }
 .mm-tag-vermelha { background: #fee2e2; color: #991b1b; }
