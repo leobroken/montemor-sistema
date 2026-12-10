@@ -1,5 +1,4 @@
-// Login único da Montemor — serve para funcionários e clientes.
-// O sistema reconhece o papel pelo e-mail e abre o painel certo.
+// Login único da Montemor.
 //
 // Fluxo por e-mail:
 //   1. o usuário digita o e-mail; verificamos se está autorizado (coleção
@@ -191,148 +190,160 @@ export default function Login() {
   }
 
   return (
-    <div className="mm-login-page">
-      <div className="mm-login-card">
-        <div className="mm-login-brand">MONTEMOR</div>
-        <div className="mm-login-sub">Mobiliário Sob Medida · Gestão</div>
-        <h1 className="mm-login-title">Entrar</h1>
-        <p className="mm-sub" style={{ marginTop: 4 }}>
-          O mesmo acesso serve para a equipe e para os clientes. O sistema abre
-          o painel certo para o seu e-mail.
+    <div className="mm-login-shell">
+      <aside className="mm-login-marca">
+        <div>
+          <div className="mm-login-marca-nome">MONTEMOR</div>
+          <div className="mm-login-marca-sub">Mobiliário Sob Medida · Gestão</div>
+        </div>
+        <p className="mm-login-marca-frase">
+          Móveis planejados que transformam ambientes em lugares para viver.
         </p>
+        <div className="mm-login-marca-rodape">Montemor Planejados</div>
+      </aside>
 
-        {passo === "email" && (
-          <form onSubmit={handleContinuar} style={{ marginTop: 18 }}>
-            <label className="mm-card-label" htmlFor="login-email">
-              E-mail
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              className="mm-input"
-              style={{ marginTop: 6 }}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="voce@email.com"
-            />
-            <button
-              type="submit"
-              className="mm-btn mm-btn-primary mm-btn-block"
-              disabled={carregando}
-            >
-              {carregando ? "Verificando…" : "Continuar"}
-            </button>
-            <button
-              type="button"
-              className="mm-btn mm-btn-block"
-              disabled={carregando}
-              onClick={handleLoginGoogle}
-            >
-              Entrar com Google
-            </button>
-            <button
-              type="button"
-              className="mm-login-link"
-              onClick={() => {
-                setPrimeiroAcesso(true);
-                setErro("");
-                setInfo("Primeiro acesso: digite o e-mail autorizado para criar a sua senha.");
-              }}
-            >
-              Primeiro acesso / criar senha
-            </button>
-          </form>
-        )}
+      <div className="mm-login-area">
+        <div className="mm-login-card">
+          <div className="mm-login-card-marca">MONTEMOR</div>
+          <h1 className="mm-login-title">Entrar</h1>
 
-        {passo === "senha" && (
-          <form onSubmit={handleEntrarSenha} style={{ marginTop: 18 }}>
-            <p className="mm-sub" style={{ marginTop: 0 }}>
-              Entrando como <b>{normalizarEmail(email)}</b>{" "}
-              <button type="button" className="mm-login-link-inline" onClick={voltarEmail}>
-                trocar e-mail
+          {passo === "email" && (
+            <form onSubmit={handleContinuar} style={{ marginTop: 22 }}>
+              <label className="mm-card-label" htmlFor="login-email">
+                E-mail
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                className="mm-input"
+                style={{ marginTop: 8 }}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="voce@email.com"
+              />
+              <button
+                type="submit"
+                className="mm-btn mm-btn-primary mm-btn-block"
+                disabled={carregando}
+              >
+                {carregando ? "Verificando…" : "Continuar"}
               </button>
-            </p>
-            <label className="mm-card-label" htmlFor="login-senha">
-              Senha
-            </label>
-            <input
-              id="login-senha"
-              type="password"
-              autoComplete="current-password"
-              className="mm-input"
-              style={{ marginTop: 6 }}
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              placeholder="Sua senha"
-            />
-            <button
-              type="submit"
-              className="mm-btn mm-btn-primary mm-btn-block"
-              disabled={carregando}
-            >
-              {carregando ? "Entrando…" : "Entrar"}
-            </button>
-            <button type="button" className="mm-login-link" onClick={voltarEmail}>
-              Voltar
-            </button>
-          </form>
-        )}
-
-        {passo === "criar-senha" && (
-          <form onSubmit={handleCriarSenha} style={{ marginTop: 18 }}>
-            <p className="mm-sub" style={{ marginTop: 0 }}>
-              Primeiro acesso de <b>{normalizarEmail(email)}</b>. Crie a senha que
-              você vai usar para entrar.{" "}
-              <button type="button" className="mm-login-link-inline" onClick={voltarEmail}>
-                trocar e-mail
+              <div className="mm-login-divisor">
+                <span>ou</span>
+              </div>
+              <button
+                type="button"
+                className="mm-btn mm-btn-google mm-btn-block"
+                disabled={carregando}
+                onClick={handleLoginGoogle}
+              >
+                <span className="mm-google-g" aria-hidden="true">G</span>
+                Entrar com Google
               </button>
-            </p>
-            <label className="mm-card-label" htmlFor="login-nova-senha">
-              Criar senha
-            </label>
-            <input
-              id="login-nova-senha"
-              type="password"
-              autoComplete="new-password"
-              className="mm-input"
-              style={{ marginTop: 6 }}
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              placeholder="Mínimo de 6 caracteres"
-            />
-            <label
-              className="mm-card-label"
-              htmlFor="login-confirmar-senha"
-              style={{ marginTop: 12, display: "block" }}
-            >
-              Confirmar senha
-            </label>
-            <input
-              id="login-confirmar-senha"
-              type="password"
-              autoComplete="new-password"
-              className="mm-input"
-              style={{ marginTop: 6 }}
-              value={confirmarSenha}
-              onChange={(e) => setConfirmarSenha(e.target.value)}
-              placeholder="Digite a senha novamente"
-            />
-            <button
-              type="submit"
-              className="mm-btn mm-btn-primary mm-btn-block"
-              disabled={carregando}
-            >
-              {carregando ? "Criando…" : "Criar senha e entrar"}
-            </button>
-            <button type="button" className="mm-login-link" onClick={voltarEmail}>
-              Voltar
-            </button>
-          </form>
-        )}
+              <button
+                type="button"
+                className="mm-login-link"
+                onClick={() => {
+                  setPrimeiroAcesso(true);
+                  setErro("");
+                  setInfo("Primeiro acesso: digite o e-mail autorizado para criar a sua senha.");
+                }}
+              >
+                Primeiro acesso / criar senha
+              </button>
+            </form>
+          )}
 
-        {info && <div className="mm-msg">{info}</div>}
-        {erro && <div className="mm-msg erro">{erro}</div>}
+          {passo === "senha" && (
+            <form onSubmit={handleEntrarSenha} style={{ marginTop: 22 }}>
+              <p className="mm-sub" style={{ marginTop: 0 }}>
+                Entrando como <b>{normalizarEmail(email)}</b>{" "}
+                <button type="button" className="mm-login-link-inline" onClick={voltarEmail}>
+                  trocar e-mail
+                </button>
+              </p>
+              <label className="mm-card-label" htmlFor="login-senha">
+                Senha
+              </label>
+              <input
+                id="login-senha"
+                type="password"
+                autoComplete="current-password"
+                className="mm-input"
+                style={{ marginTop: 8 }}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                placeholder="Sua senha"
+              />
+              <button
+                type="submit"
+                className="mm-btn mm-btn-primary mm-btn-block"
+                disabled={carregando}
+              >
+                {carregando ? "Entrando…" : "Entrar"}
+              </button>
+              <button type="button" className="mm-login-link" onClick={voltarEmail}>
+                Voltar
+              </button>
+            </form>
+          )}
+
+          {passo === "criar-senha" && (
+            <form onSubmit={handleCriarSenha} style={{ marginTop: 22 }}>
+              <p className="mm-sub" style={{ marginTop: 0 }}>
+                Primeiro acesso de <b>{normalizarEmail(email)}</b>. Crie a senha que
+                você vai usar para entrar.{" "}
+                <button type="button" className="mm-login-link-inline" onClick={voltarEmail}>
+                  trocar e-mail
+                </button>
+              </p>
+              <label className="mm-card-label" htmlFor="login-nova-senha">
+                Criar senha
+              </label>
+              <input
+                id="login-nova-senha"
+                type="password"
+                autoComplete="new-password"
+                className="mm-input"
+                style={{ marginTop: 8 }}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                placeholder="Mínimo de 6 caracteres"
+              />
+              <label
+                className="mm-card-label"
+                htmlFor="login-confirmar-senha"
+                style={{ marginTop: 14, display: "block" }}
+              >
+                Confirmar senha
+              </label>
+              <input
+                id="login-confirmar-senha"
+                type="password"
+                autoComplete="new-password"
+                className="mm-input"
+                style={{ marginTop: 8 }}
+                value={confirmarSenha}
+                onChange={(e) => setConfirmarSenha(e.target.value)}
+                placeholder="Digite a senha novamente"
+              />
+              <button
+                type="submit"
+                className="mm-btn mm-btn-primary mm-btn-block"
+                disabled={carregando}
+              >
+                {carregando ? "Criando…" : "Criar senha e entrar"}
+              </button>
+              <button type="button" className="mm-login-link" onClick={voltarEmail}>
+                Voltar
+              </button>
+            </form>
+          )}
+
+          {info && <div className="mm-msg">{info}</div>}
+          {erro && <div className="mm-msg erro">{erro}</div>}
+        </div>
       </div>
     </div>
   );
